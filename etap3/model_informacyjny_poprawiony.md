@@ -6,7 +6,9 @@
 classDiagram
   direction TB
 
-  class Wydarzenie
+  class Wydarzenie {
+    +nazwa : String
+  }
   class StatusEdycji {
     <<enumeration>>
     trwajaca
@@ -19,7 +21,7 @@ classDiagram
     +dataZakonczenia : Date
     +status : StatusEdycji
   }
-  class DzienPrezentacji {
+  class TerminPrezentacji {
     +data : Date
     +godzina : Time
   }
@@ -28,22 +30,28 @@ classDiagram
   }
   class Projekt {
     +tytul : String
-    +wPelniOceniony: Bool
+    +/wPelniOceniony : Bool
+  }
+
+  class Plik {
+    <<abstract>>
+    +nazwaPliku : String
+    +dataUploadu : Date
   }
   class Praca
   class MaterialyPomocnicze
   class Fiszka
   class Prezentacja
   class Plakat
-  class CzlonekZespolu {
+
+  class Uzytkownik {
+    <<abstract>>
     +imie : String
     +nazwisko : String
+    +czyAktywowany : Boolean
   }
-  class Pracownik {
-    +imie : String
-    +nazwisko : String
-    +tytul : String
-  }
+  class CzlonekZespolu
+  class Pracownik
   class Zgoda {
     +wyrazona : Boolean
     +dataWyrazenia : Date
@@ -51,6 +59,7 @@ classDiagram
   class Promotor
   class Recenzent
   class PrzewodniczacyRadyNaukowej
+  class KoordynatorKursu
   class RadaNaukowa
   class ZespolOceniajacy
   class StatusKryterium {
@@ -74,23 +83,33 @@ classDiagram
     +dataWyznaczenia : Date
     +zatwierdzona : Boolean
   }
-  class ProblemOrganizacyjny
-  class KoordynatorKursu
-
+  class StatusProblemu {
+    <<enumeration>>
+    roboczy
+    przeslany
+    potwierdzony
+  }
+  class ProblemOrganizacyjny {
+    +opis : String
+    +dataZgloszenia : Date
+    +status : StatusProblemu
+  }
 
   Wydarzenie "1" -- "0..*" Edycja : obejmuje
-  Edycja "1" -- "0..*" DzienPrezentacji : zawiera
+  Edycja "1" -- "0..*" TerminPrezentacji : zawiera
   Edycja "1" -- "0..*" ZespolProjektowy : obejmuje
-  Edycja "1..*" -- "0..1" RadaNaukowa : posiada
-  Edycja "1" -- "0..*" KryteriumOceniania : ma
+  Edycja "1" -- "0..1" RadaNaukowa : posiada
+  RadaNaukowa "1" -- "0..*" KryteriumOceniania : ma
 
   ZespolProjektowy "1" -- "0..1" Projekt : realizuje
-  
+
   %% od 1..5 bo technicznie mozna zacząć zgłaszać zespol w pojedynke a pozniej go wypelnic, docelowo jakies validate() by sprawdzalo range 3-5
   ZespolProjektowy "0..1" -- "1..5" CzlonekZespolu : składa się z
-  ZespolProjektowy "1..*" -- "1" DzienPrezentacji : prezentuje w
+  ZespolProjektowy "0..*" -- "0..1" TerminPrezentacji : prezentuje w
   ZespolProjektowy "1..*" -- "1" Promotor : opiekuje się
 
+  Uzytkownik <|-- Pracownik
+  Uzytkownik <|-- CzlonekZespolu
   Pracownik <|-- Promotor
   Pracownik <|-- Recenzent
   Pracownik <|-- KoordynatorKursu
@@ -98,13 +117,14 @@ classDiagram
 
   RadaNaukowa "1..*" -- "1" PrzewodniczacyRadyNaukowej : kierowana przez
   RadaNaukowa "1..*" -- "2..*" Recenzent : zawiera
+  RadaNaukowa "1" -- "0..*" ZespolOceniajacy : tworzy
 
-  PrzewodniczacyRadyNaukowej "1" -- "1..*" ZespolOceniajacy : dobiera
+  PrzewodniczacyRadyNaukowej "1" -- "0..*" ZespolOceniajacy : dobiera
   PrzewodniczacyRadyNaukowej "1" -- "0..*" KryteriumOceniania : wyznacza
   PrzewodniczacyRadyNaukowej "1" -- "0..*" OcenaFinalna : wyznacza
 
   ZespolOceniajacy "1..*" -- "2..*" Recenzent : zawiera
-  ZespolOceniajacy "1" -- "1..*" Projekt : ocenia
+  ZespolOceniajacy "0..1" -- "0..*" Projekt : ocenia
 
   Recenzent "1" -- "0..*" OcenaCzastkowa : wystawia
   OcenaCzastkowa "0..*" -- "1" KryteriumOceniania : dotyczy
@@ -114,41 +134,20 @@ classDiagram
   CzlonekZespolu "1" -- "0..*" Zgoda : wyraża
   Projekt "1" -- "0..*" Zgoda : dotyczy
 
-  Projekt "1" -- "1" Praca : zawiera
+  Plik <|-- Praca
+  Plik <|-- Fiszka
+  Plik <|-- Prezentacja
+  Plik <|-- Plakat
+  Projekt "1" -- "0..1" Praca : zawiera
   Projekt "1" -- "1" MaterialyPomocnicze : zawiera
-  MaterialyPomocnicze "1" -- "1" Fiszka : zawiera
-  MaterialyPomocnicze "1" -- "1" Prezentacja : zawiera
-  MaterialyPomocnicze "1" -- "1" Plakat : zawiera
+  %% najwyżej po jednym materiale każdego typu, wgrywane później
+  MaterialyPomocnicze "1" -- "0..1" Fiszka : zawiera
+  MaterialyPomocnicze "1" -- "0..1" Prezentacja : zawiera
+  MaterialyPomocnicze "1" -- "0..1" Plakat : zawiera
 
-  %% 🟨 klasy rozważane w 4 PU
-  style Edycja fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style DzienPrezentacji fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style ZespolProjektowy fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style Projekt fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style CzlonekZespolu fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style Promotor fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style Recenzent fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style PrzewodniczacyRadyNaukowej fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style RadaNaukowa fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style ZespolOceniajacy fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style KryteriumOceniania fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style OcenaCzastkowa fill:#fff3c4,stroke:#d4a017,stroke-width:2px
-  style OcenaFinalna fill:#fff3c4,stroke:#d4a017,stroke-width:2px
+  ProblemOrganizacyjny "0..*" -- "1" Edycja : dotyczy
+  ProblemOrganizacyjny "0..*" -- "1" Uzytkownik : zgłasza
 
-  %% 🟩 klasy/typy nowe lub uzupełnione względem modelu domenowego
-  style Pracownik fill:#d3f9d8,stroke:#2f9e44,stroke-width:2px
-  style Zgoda fill:#d3f9d8,stroke:#2f9e44,stroke-width:2px
-  style StatusKryterium fill:#d3f9d8,stroke:#2f9e44,stroke-width:2px
-
-  %% ⬜ pozostałe klasy modelu (bez zmian)
-  style Wydarzenie fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style StatusEdycji fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style Praca fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style MaterialyPomocnicze fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style Fiszka fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style Prezentacja fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style Plakat fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style ProblemOrganizacyjny fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style KoordynatorKursu fill:#f1f3f5,stroke:#868e96,stroke-width:1px
-  style Sponsor fill:#f1f3f5,stroke:#868e96,stroke-width:1px
+  note for Pracownik "Role (promotor, recenzent, przewodniczący, koordynator) są przypisywane w ramach edycji."
+  note for Projekt "wPelniOceniony jest pochodny - wynika z istniejących ocen."
 ```
