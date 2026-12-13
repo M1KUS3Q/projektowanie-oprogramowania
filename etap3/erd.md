@@ -30,7 +30,7 @@ erDiagram
         date data_zakonczenia
     }
     TERMIN_PREZENTACJI {
-        int id_dnia PK
+        int id_terminu PK
         int edycja_id FK
         date data
         time godzina
@@ -38,18 +38,18 @@ erDiagram
     ZESPOL_PROJEKTOWY {
         int id_zespolu PK
         int edycja_id FK
-        int termin_prezentacji_id FK
+        int termin_prezentacji_id FK "opcjonalny - przypisywany później"
         int uzytkownik_id FK "promotor"
         string nazwa
     }
     PROJEKT {
         int id_projektu PK
         int zespol_id FK
-        int zespol_oceniajacy_id FK
+        int zespol_oceniajacy_id FK "opcjonalny - przypisywany później"
         string tytul
     }
-    PROJEKT_STUDENT {
-        int projekt_id PK, FK
+    ZESPOL_STUDENT {
+        int zespol_id PK, FK
         int uzytkownik_id PK, FK "student"
     }
     ZGODA {
@@ -61,15 +61,18 @@ erDiagram
     }
     PRACA {
         int id_pracy PK
-        int projekt_id FK
+        int projekt_id FK "unikalny"
         string nazwa_pliku
         date data_uploadu
     }
-
-    MATERIALY_POMOCNICZE {
+    TYP_MATERIALU {
+        int id_typu PK
+        string nazwa "fiszka | prezentacja | plakat | ..."
+    }
+    MATERIAL_POMOCNICZY {
         int id_materialu PK
         int projekt_id FK
-        enum typ_materalu "fiszka | prezentacja | plakat"
+        int typ_materialu_id FK
         string nazwa_pliku
         date data_uploadu
     }
@@ -79,22 +82,21 @@ erDiagram
         string nazwisko
         
         %% czy uzytkownik zalogowal sie pierwszy raz, tzn czy ma juz swoje haslo itp
-        boolean czy_aktywny
+        boolean czy_aktywowany
     }
     ROLA {
-        int rola_id PK
-        string nazwaRoli "student | promotor | przewodniczący | recenzent | ..."
+        int id_roli PK
+        string nazwa_roli "student | promotor | przewodniczący | recenzent | ..."
     }
     ROLA_UZYTKOWNIKA {
-        int id PK
-        int id_edycji FK
-        int id_uzytkownika FK
-        int id_roli FK
+        int edycja_id PK, FK
+        int uzytkownik_id PK, FK
+        int rola_id PK, FK
     }
     RADA_NAUKOWA {
         int id_rady PK
         int uzytkownik_id FK "przewodniczący"
-        int id_edycji FK
+        int edycja_id FK
     }
     RADA_RECENZENT {
         int rada_id PK, FK
@@ -102,7 +104,7 @@ erDiagram
     }
     ZESPOL_OCENIAJACY {
         int id_zespolu_oceniajacego PK
-        int id_rady FK
+        int rada_id FK
     }
     ZESPOL_OCENIAJACY_RECENZENT {
         int zespol_oceniajacy_id PK, FK
@@ -132,66 +134,74 @@ erDiagram
     OCENA_FINALNA {
         int id_oceny_finalnej PK
         int projekt_id FK
-        int przewodniczacy_id FK
+        int uzytkownik_id FK "przewodniczący"
         decimal wartosc
         date data_wyznaczenia
         boolean zatwierdzona
     }
+    STATUS_PROBLEMU {
+        int id_statusu PK
+        string nazwa
+    }
     PROBLEM_ORGANIZACYJNY {
         int id_problemu PK
+        int edycja_id FK
         int uzytkownik_id FK "zgłaszający"
+        int status_problemu_id FK
         string opis
         date data_zgloszenia
-        string status
     }
-
+ 
     %% ── Wydarzenie i Edycje ─────────────────────────────────
     WYDARZENIE ||--o{ EDYCJA : "obejmuje"
     STATUS_EDYCJI ||--o{ EDYCJA : "określa"
-    RADA_NAUKOWA |o--|{ EDYCJA : "jest określona w ramach"
+    EDYCJA ||--o| RADA_NAUKOWA : "jest określona w ramach"
     EDYCJA ||--o{ TERMIN_PREZENTACJI : "zawiera"
     EDYCJA ||--o{ ZESPOL_PROJEKTOWY : "obejmuje"
     STATUS_KRYTERIUM ||--o{ KRYTERIUM_OCENIANIA : "określa"
-
+ 
     %% ── Zespoły i Projekty ──────────────────────────────────
     ZESPOL_PROJEKTOWY ||--o| PROJEKT : "realizuje"
-    TERMIN_PREZENTACJI ||--o{ ZESPOL_PROJEKTOWY : "prezentuje w"
-    UZYTKOWNIK ||--|{ ZESPOL_PROJEKTOWY : "opiekuje się (promotor)"
-
-    %% ── Projekt - studenci ──
-    PROJEKT ||--|{ PROJEKT_STUDENT : "składa się z"
-    UZYTKOWNIK ||--o{ PROJEKT_STUDENT : "uczestniczy (student)"
-
+    TERMIN_PREZENTACJI |o--o{ ZESPOL_PROJEKTOWY : "prezentuje w"
+    UZYTKOWNIK ||--o{ ZESPOL_PROJEKTOWY : "opiekuje się (promotor)"
+ 
+    %% ── Zespół - studenci ───────────────────────────────────
+    ZESPOL_PROJEKTOWY ||--|{ ZESPOL_STUDENT : "składa się z"
+    UZYTKOWNIK ||--o{ ZESPOL_STUDENT : "uczestniczy (student)"
+ 
     %% ── Użytkownicy i role ──────────────────────────────────
     UZYTKOWNIK ||--o{ ROLA_UZYTKOWNIKA : "pełni rolę"
-    ROLA_UZYTKOWNIKA }o--|| ROLA : "zawiera"
-    ROLA_UZYTKOWNIKA }o--|| EDYCJA : "określa w ramach"
-
+    ROLA ||--o{ ROLA_UZYTKOWNIKA : "określa rolę"
+    EDYCJA ||--o{ ROLA_UZYTKOWNIKA : "wyznacza ramy"
+ 
     %% ── Rada Naukowa i ocenianie ────────────────────────────
     RADA_NAUKOWA ||--|{ RADA_RECENZENT : "zawiera (2..*)"
-    RADA_NAUKOWA ||--o{ UZYTKOWNIK : "kieruje (przewodniczący)"
+    UZYTKOWNIK ||--o{ RADA_NAUKOWA : "kieruje (przewodniczący)"
     RADA_NAUKOWA ||--o{ ZESPOL_OCENIAJACY : "tworzy"
-    UZYTKOWNIK ||--|{ RADA_RECENZENT : "należy do"
+    UZYTKOWNIK ||--o{ RADA_RECENZENT : "należy do"
     ZESPOL_OCENIAJACY ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "zawiera (2..*)"
-    UZYTKOWNIK ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "należy do"
-    ZESPOL_OCENIAJACY ||--|{ PROJEKT : "ocenia"
+    UZYTKOWNIK ||--o{ ZESPOL_OCENIAJACY_RECENZENT : "należy do"
+    ZESPOL_OCENIAJACY |o--o{ PROJEKT : "ocenia"
     RADA_NAUKOWA ||--o{ KRYTERIUM_OCENIANIA : "wyznacza"
-
+ 
     %% ── Oceny ───────────────────────────────────────────────
     UZYTKOWNIK ||--o{ OCENA_CZASTKOWA : "wystawia (recenzent)"
     KRYTERIUM_OCENIANIA ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o| OCENA_FINALNA : "dotyczy"
     UZYTKOWNIK ||--o{ OCENA_FINALNA : "wyznacza (przewodniczący)"
-
+ 
     %% ── Zgody ───────────────────────────────────────────────
     UZYTKOWNIK ||--o{ ZGODA : "wyraża (student)"
     PROJEKT ||--o{ ZGODA : "dotyczy"
-
+ 
     %% ── Pliki ───────────────────────────────────────────────
-    PROJEKT ||--o{ PRACA : "zawiera"
-    PROJEKT ||--o{ MATERIALY_POMOCNICZE : "zawiera"
-
+    PROJEKT ||--o| PRACA : "zawiera"
+    PROJEKT ||--o{ MATERIAL_POMOCNICZY : "zawiera"
+    TYP_MATERIALU ||--o{ MATERIAL_POMOCNICZY : "określa typ"
+ 
     %% ── Zgłoszenia organizacyjne ────────────────────────────
     UZYTKOWNIK ||--o{ PROBLEM_ORGANIZACYJNY : "zgłasza"
+    EDYCJA ||--o{ PROBLEM_ORGANIZACYJNY : "dotyczy"
+    STATUS_PROBLEMU ||--o{ PROBLEM_ORGANIZACYJNY : "określa"
 ```
