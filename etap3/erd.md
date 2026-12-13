@@ -39,7 +39,7 @@ erDiagram
         int id_zespolu PK
         int edycja_id FK
         int termin_prezentacji_id FK
-        int pracownik_id FK "promotor"
+        int uzytkownik_id FK "promotor"
         string nazwa
     }
     PROJEKT {
@@ -48,15 +48,13 @@ erDiagram
         int zespol_oceniajacy_id FK
         string tytul
     }
-    STUDENT {
-        int id_studenta PK
-        int zespol_id FK
-        string imie
-        string nazwisko
+    PROJEKT_STUDENT {
+        int projekt_id PK, FK
+        int uzytkownik_id PK, FK "student"
     }
     ZGODA {
         int id_zgody PK
-        int student_id FK
+        int uzytkownik_id FK "student"
         int projekt_id FK
         boolean wyrazona
         date data_wyrazenia
@@ -75,30 +73,32 @@ erDiagram
         string nazwa_pliku
         date data_uploadu
     }
-    PRACOWNIK {
-        int id_pracownika PK
+    UZYTKOWNIK {
+        int id_uzytkownika PK
         string imie
         string nazwisko
-        string tytul
+        
+        %% czy uzytkownik zalogowal sie pierwszy raz, tzn czy ma juz swoje haslo itp
+        boolean czy_aktywny
     }
     ROLA {
         int rola_id PK
-        string nazwaRoli
+        string nazwaRoli "student | promotor | przewodniczący | recenzent | ..."
     }
-    ROLA_PRACOWNIKA {
+    ROLA_UZYTKOWNIKA {
         int id PK
         int id_edycji FK
-        int id_pracownika FK
+        int id_uzytkownika FK
         int id_roli FK
     }
     RADA_NAUKOWA {
         int id_rady PK
-        int pracownik_id FK "przewodniczący"
+        int uzytkownik_id FK "przewodniczący"
         int id_edycji FK
     }
     RADA_RECENZENT {
         int rada_id PK, FK
-        int pracownik_id PK, FK "recenzent"
+        int uzytkownik_id PK, FK "recenzent"
     }
     ZESPOL_OCENIAJACY {
         int id_zespolu_oceniajacego PK
@@ -106,7 +106,7 @@ erDiagram
     }
     ZESPOL_OCENIAJACY_RECENZENT {
         int zespol_oceniajacy_id PK, FK
-        int pracownik_id PK, FK "recenzent"
+        int uzytkownik_id PK, FK "recenzent"
     }
     KRYTERIUM_OCENIANIA {
         int id_kryterium PK
@@ -122,7 +122,7 @@ erDiagram
     }
     OCENA_CZASTKOWA {
         int id_oceny_czastkowej PK
-        int pracownik_id FK "recenzent"
+        int uzytkownik_id FK "recenzent"
         int projekt_id FK
         int kryterium_id FK
         decimal wartosc
@@ -139,8 +139,7 @@ erDiagram
     }
     PROBLEM_ORGANIZACYJNY {
         int id_problemu PK
-        int pracownik_id FK
-        int czlonek_id FK
+        int uzytkownik_id FK "zgłaszający"
         string opis
         date data_zgloszenia
         string status
@@ -156,34 +155,37 @@ erDiagram
 
     %% ── Zespoły i Projekty ──────────────────────────────────
     ZESPOL_PROJEKTOWY ||--o| PROJEKT : "realizuje"
-    ZESPOL_PROJEKTOWY ||--o{ STUDENT : "składa się z (3..5)"
     TERMIN_PREZENTACJI ||--o{ ZESPOL_PROJEKTOWY : "prezentuje w"
-    PRACOWNIK ||--|{ ZESPOL_PROJEKTOWY : "opiekuje się"
+    UZYTKOWNIK ||--|{ ZESPOL_PROJEKTOWY : "opiekuje się (promotor)"
 
-    %% ── Pracownicy i role ───────────────────────────────────
-    PRACOWNIK ||--o{ ROLA_PRACOWNIKA : "pełni rolę"
-    ROLA_PRACOWNIKA }o--|| ROLA : "zawiera"
-    ROLA_PRACOWNIKA }o--|| EDYCJA : "określa w ramach"
+    %% ── Projekt - studenci ──
+    PROJEKT ||--|{ PROJEKT_STUDENT : "składa się z"
+    UZYTKOWNIK ||--o{ PROJEKT_STUDENT : "uczestniczy (student)"
+
+    %% ── Użytkownicy i role ──────────────────────────────────
+    UZYTKOWNIK ||--o{ ROLA_UZYTKOWNIKA : "pełni rolę"
+    ROLA_UZYTKOWNIKA }o--|| ROLA : "zawiera"
+    ROLA_UZYTKOWNIKA }o--|| EDYCJA : "określa w ramach"
 
     %% ── Rada Naukowa i ocenianie ────────────────────────────
     RADA_NAUKOWA ||--|{ RADA_RECENZENT : "zawiera (2..*)"
-    RADA_NAUKOWA ||--o{ PRACOWNIK : "kieruje"
+    RADA_NAUKOWA ||--o{ UZYTKOWNIK : "kieruje (przewodniczący)"
     RADA_NAUKOWA ||--o{ ZESPOL_OCENIAJACY : "tworzy"
-    PRACOWNIK ||--|{ RADA_RECENZENT : "należy do"
+    UZYTKOWNIK ||--|{ RADA_RECENZENT : "należy do"
     ZESPOL_OCENIAJACY ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "zawiera (2..*)"
-    PRACOWNIK ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "należy do"
+    UZYTKOWNIK ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "należy do"
     ZESPOL_OCENIAJACY ||--|{ PROJEKT : "ocenia"
-    RADA_NAUKOWA ||--o{ KRYTERIUM_OCENIANIA : "wyznacza" 
+    RADA_NAUKOWA ||--o{ KRYTERIUM_OCENIANIA : "wyznacza"
 
     %% ── Oceny ───────────────────────────────────────────────
-    PRACOWNIK ||--o{ OCENA_CZASTKOWA : "wystawia"
+    UZYTKOWNIK ||--o{ OCENA_CZASTKOWA : "wystawia (recenzent)"
     KRYTERIUM_OCENIANIA ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o| OCENA_FINALNA : "dotyczy"
-    PRACOWNIK ||--o{ OCENA_FINALNA : "wyznacza" 
+    UZYTKOWNIK ||--o{ OCENA_FINALNA : "wyznacza (przewodniczący)"
 
     %% ── Zgody ───────────────────────────────────────────────
-    STUDENT ||--o{ ZGODA : "wyraża"
+    UZYTKOWNIK ||--o{ ZGODA : "wyraża (student)"
     PROJEKT ||--o{ ZGODA : "dotyczy"
 
     %% ── Pliki ───────────────────────────────────────────────
@@ -191,6 +193,5 @@ erDiagram
     PROJEKT ||--o{ MATERIALY_POMOCNICZE : "zawiera"
 
     %% ── Zgłoszenia organizacyjne ────────────────────────────
-    PRACOWNIK ||--o{ PROBLEM_ORGANIZACYJNY : "zgłasza"
-    STUDENT ||--o{ PROBLEM_ORGANIZACYJNY : "zgłasza"
+    UZYTKOWNIK ||--o{ PROBLEM_ORGANIZACYJNY : "zgłasza"
 ```
