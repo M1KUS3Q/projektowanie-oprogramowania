@@ -25,7 +25,7 @@ classDiagram
         +maRole(Rola, Edycja) boolean
     }
     class Rola {
-        +String nazwa
+        +String nazwaRoli
     }
     class PrzypisanieRoli
 
@@ -119,11 +119,11 @@ classDiagram
 
     %% ── Rada naukowa ────────────────────────────────────────
     RadaNaukowa "0..*" --> "1" Uzytkownik : przewodniczacy
-    RadaNaukowa "0..*" --> "2..*" Uzytkownik : recenzenci
+    RadaNaukowa "0..*" --> "0..*" Uzytkownik : recenzenci
     RadaNaukowa "1" *-- "0..*" ZespolOceniajacy : zespoly oceniajace
     RadaNaukowa "1" *-- "0..*" KryteriumOceniania : kryteria
     KryteriumOceniania "0..*" --> "1" StatusKryterium : status
-    ZespolOceniajacy "0..*" --> "2..*" Uzytkownik : recenzenci
+    ZespolOceniajacy "0..*" --> "0..*" Uzytkownik : recenzenci
     ZespolOceniajacy "0..1" o-- "0..*" Projekt : ocenia
 
     %% ── Oceny ───────────────────────────────────────────────
@@ -131,7 +131,7 @@ classDiagram
     Projekt "1" *-- "0..1" OcenaFinalna : ocena finalna
     OcenaCzastkowa "0..*" --> "1" Uzytkownik : recenzent
     OcenaCzastkowa "0..*" --> "1" KryteriumOceniania : kryterium
-    OcenaFinalna "0..*" --> "1" Uzytkownik : przewodniczacy
+    OcenaFinalna "0..*" --> "1" RadaNaukowa : wyznacza (przewodniczacy)
 
     %% ── Zgłoszenia ──────────────────────────────────────────
     ProblemOrganizacyjny "0..*" --> "1" Uzytkownik : zglaszajacy
@@ -141,7 +141,10 @@ classDiagram
     %% ── Notatki: ograniczenia do zaimplementowania jako checki ──
     note for PrzypisanieRoli "Unikalna trójka (edycja, użytkownik, rola).<br/> Użytkownik będący w edycji promotorem, studentem, <br/> przewodniczącym lub recenzentem ma w tej edycji odpowiednią rolę."
     note for ZespolProjektowy "Student należy do jednego zespołu w danej edycji.<br/> Termin prezentacji pochodzi z tej samej edycji co zespół.<br/> Zespół może powstać bez terminu i bez projektu."
-    note for Zgoda "Student musi należeć do zespołu, który realizuje projekt."
+    note for Edycja "Data rozpoczęcia nie jest późniejsza niż data zakończenia."
+    note for Zgoda "Student musi należeć do zespołu, który realizuje projekt.<br/> Unikalna para (student, projekt)."
+    note for MaterialPomocniczy "Najwyżej jeden materiał danego typu na projekt."
+    note for OcenaFinalna "Rada pochodzi z tej samej edycji co oceniany projekt."
     note for ZespolOceniajacy "Docelowo ocenia kilka projektów, ale może powstać bez przypisań.<br/> Rada pochodzi z tej samej edycji co oceniane projekty.<br/> Recenzenci należą do recenzentów rady."
     note for OcenaCzastkowa "Recenzent należy do zespołu oceniającego projektu.<br/> Kryterium pochodzi z rady tego zespołu.<br/> Unikalna trójka (recenzent, projekt, kryterium)."
 ```

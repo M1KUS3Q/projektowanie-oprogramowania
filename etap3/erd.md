@@ -134,7 +134,7 @@ erDiagram
     OCENA_FINALNA {
         int id_oceny_finalnej PK
         int projekt_id FK
-        int uzytkownik_id FK "przewodniczący"
+        int rada_naukowa_id FK
         decimal wartosc
         date data_wyznaczenia
         boolean zatwierdzona
@@ -175,11 +175,11 @@ erDiagram
     EDYCJA ||--o{ ROLA_UZYTKOWNIKA : "wyznacza ramy"
  
     %% ── Rada Naukowa i ocenianie ────────────────────────────
-    RADA_NAUKOWA ||--|{ RADA_RECENZENT : "zawiera (2..*)"
+    RADA_NAUKOWA ||--o{ RADA_RECENZENT : "zawiera"
     UZYTKOWNIK ||--o{ RADA_NAUKOWA : "kieruje (przewodniczący)"
     RADA_NAUKOWA ||--o{ ZESPOL_OCENIAJACY : "tworzy"
     UZYTKOWNIK ||--o{ RADA_RECENZENT : "należy do"
-    ZESPOL_OCENIAJACY ||--|{ ZESPOL_OCENIAJACY_RECENZENT : "zawiera (2..*)"
+    ZESPOL_OCENIAJACY ||--o{ ZESPOL_OCENIAJACY_RECENZENT : "zawiera"
     UZYTKOWNIK ||--o{ ZESPOL_OCENIAJACY_RECENZENT : "należy do"
     ZESPOL_OCENIAJACY |o--o{ PROJEKT : "ocenia"
     RADA_NAUKOWA ||--o{ KRYTERIUM_OCENIANIA : "wyznacza"
@@ -189,7 +189,7 @@ erDiagram
     KRYTERIUM_OCENIANIA ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o{ OCENA_CZASTKOWA : "dotyczy"
     PROJEKT ||--o| OCENA_FINALNA : "dotyczy"
-    UZYTKOWNIK ||--o{ OCENA_FINALNA : "wyznacza (przewodniczący)"
+    RADA_NAUKOWA ||--o{ OCENA_FINALNA : "wyznacza (przewodniczący)"
  
     %% ── Zgody ───────────────────────────────────────────────
     UZYTKOWNIK ||--o{ ZGODA : "wyraża (student)"
