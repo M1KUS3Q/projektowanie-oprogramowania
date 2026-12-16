@@ -26,25 +26,25 @@ erDiagram
         int wydarzenie_id FK
         int status_edycji_id FK
         string rok_akademicki
-        date data_rozpoczecia
+        date data_rozpoczecia "nie później niż data_zakonczenia"
         date data_zakonczenia
     }
     TERMIN_PREZENTACJI {
         int id_terminu PK
-        int edycja_id FK
+        int edycja_id FK "FK złożony (id_terminu, edycja_id) z ZESPOL_PROJEKTOWY"
         date data
         time godzina
     }
     ZESPOL_PROJEKTOWY {
         int id_zespolu PK
         int edycja_id FK
-        int termin_prezentacji_id FK "opcjonalny - przypisywany później"
+        int termin_prezentacji_id FK "opcjonalny - przypisywany później; ta sama edycja co zespół (FK złożony z edycja_id)"
         int uzytkownik_id FK "promotor"
         string nazwa
     }
     PROJEKT {
         int id_projektu PK
-        int zespol_id FK
+        int zespol_id FK, UK "unikalny - zespół realizuje najwyżej jeden projekt"
         int zespol_oceniajacy_id FK "opcjonalny - przypisywany później"
         string tytul
     }
@@ -54,14 +54,14 @@ erDiagram
     }
     ZGODA {
         int id_zgody PK
-        int uzytkownik_id FK "student"
-        int projekt_id FK
+        int uzytkownik_id FK, UK "student; unikalna para (uzytkownik_id, projekt_id)"
+        int projekt_id FK, UK
         boolean wyrazona
         date data_wyrazenia
     }
     PRACA {
         int id_pracy PK
-        int projekt_id FK "unikalny"
+        int projekt_id FK, UK "unikalny"
         string nazwa_pliku
         date data_uploadu
     }
@@ -71,8 +71,8 @@ erDiagram
     }
     MATERIAL_POMOCNICZY {
         int id_materialu PK
-        int projekt_id FK
-        int typ_materialu_id FK
+        int projekt_id FK, UK "unikalna para (projekt_id, typ_materialu_id) - najwyżej jeden materiał danego typu"
+        int typ_materialu_id FK, UK
         string nazwa_pliku
         date data_uploadu
     }
@@ -96,7 +96,7 @@ erDiagram
     RADA_NAUKOWA {
         int id_rady PK
         int uzytkownik_id FK "przewodniczący"
-        int edycja_id FK
+        int edycja_id FK, UK "unikalny - najwyżej jedna rada na edycję"
     }
     RADA_RECENZENT {
         int rada_id PK, FK
@@ -124,16 +124,16 @@ erDiagram
     }
     OCENA_CZASTKOWA {
         int id_oceny_czastkowej PK
-        int uzytkownik_id FK "recenzent"
-        int projekt_id FK
-        int kryterium_id FK
+        int uzytkownik_id FK, UK "recenzent; unikalna trójka (uzytkownik_id, projekt_id, kryterium_id)"
+        int projekt_id FK, UK
+        int kryterium_id FK, UK
         decimal wartosc
         date data_wystawienia
         string komentarz
     }
     OCENA_FINALNA {
         int id_oceny_finalnej PK
-        int projekt_id FK
+        int projekt_id FK, UK "unikalny - jedna ocena finalna na projekt"
         int rada_naukowa_id FK
         decimal wartosc
         date data_wyznaczenia
