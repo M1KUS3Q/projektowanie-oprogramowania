@@ -80,6 +80,7 @@ erDiagram
         int id_uzytkownika PK
         string imie
         string nazwisko
+        string email UK "adres do logowania; pracownik: imie.nazwisko@pwr.edu.pl, student: <6 cyfr>@student.pwr.edu.pl"
         
         %% czy uzytkownik zalogowal sie pierwszy raz, tzn czy ma juz swoje haslo itp
         boolean czy_aktywowany

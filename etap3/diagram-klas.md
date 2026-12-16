@@ -20,6 +20,7 @@ classDiagram
     class Uzytkownik {
         +String imie
         +String nazwisko
+        +String email
         +boolean czyAktywowany
         +aktywuj()
         +maRole(Rola, Edycja) boolean

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS UZYTKOWNIK (
     id_uzytkownika  INTEGER PRIMARY KEY AUTOINCREMENT,
     imie            TEXT    NOT NULL,
     nazwisko        TEXT    NOT NULL,
+    email           TEXT    NOT NULL UNIQUE,
     czy_aktywowany  INTEGER NOT NULL DEFAULT 0 CHECK (czy_aktywowany IN (0, 1))
 );
 
